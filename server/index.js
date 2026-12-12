@@ -410,6 +410,57 @@ app.delete('/api/me/subjects/:subjectId', requireAuth, requireRole('tutor'), asy
     }
 })
 
+//admin routes
+//add subject
+app.post('/api/subjects', requireAuth, requireRole('admin'), async (req, res) => {
+    try {
+        const { name } = req.body
+        if (typeof name !== 'string' || name.trim() === '') return res.status(400).json({ error: 'name is required' })
+        if (name.trim().length > 100) return res.status(400).json({ error: 'name is too long' })
+
+        const sql = `
+                        INSERT INTO subjects (name)
+                        VALUES ($1)
+                        RETURNING id, name;
+                    `
+        const { rows: subject } = await db.query(sql, [name.trim()])
+
+        res.status(201).json(subject[0])
+    } catch (e) {
+        if (e.code === '23505') {
+            return res.status(409).json({ error: 'This subject already exists' })
+        }
+        console.error(e)
+        res.status(500).json({ error: 'Server error' })
+    }
+})
+
+//delete subject
+app.delete('/api/subjects/:subjectId', requireAuth, requireRole('admin'), async (req, res) => {
+    try {
+        const subjectId = req.params.subjectId
+        const sql = `
+                        DELETE FROM subjects
+                        WHERE id = $1
+                        RETURNING id;
+                    `
+        const { rows: subject } = await db.query(sql, [subjectId])
+        if (subject.length === 0) return res.status(404).json({ error: 'Subject not found' })
+
+        res.status(204).end()
+    } catch (e) {
+        // a booking still uses this subject
+        if (e.code === '23503') {
+            return res.status(409).json({ error: 'This subject has bookings, you cannot delete it' })
+        }
+        console.error(e)
+        res.status(500).json({ error: 'Server error' })
+    }
+})
+
+
+//login stuff
+
 app.post('/api/auth/register', async (req, res) => {
     try {
         const { firstName, lastName, email, password, role } = req.body
