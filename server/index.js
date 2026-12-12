@@ -107,6 +107,26 @@ app.get('/api/tutors/:tutorId/availabilities', async (req, res) => {
     }
 })
 
+// get subjects of a tutor
+app.get('/api/tutors/:tutorId/subjects', async (req, res) => {
+    try {
+        const tutorId = req.params.tutorId
+        const sql = `
+                        SELECT s.id, s.name
+                        FROM tutor_subjects ts
+                        JOIN subjects s
+                        ON s.id = ts.subject_id
+                        WHERE ts.tutor_id = $1
+                        ORDER BY s.name;
+                    `
+        const { rows: subjects } = await db.query(sql, [tutorId])
+        res.json(subjects)
+    } catch (e) {
+        console.error(e)
+        res.status(500).json({ error: 'Server error' })
+    }
+})
+
 // add a student booking
 app.post('/api/bookings', requireAuth, requireRole('student'), async (req, res) => {
     try {
@@ -268,6 +288,117 @@ app.get('/api/me/bookings', requireAuth, async (req, res) => {
     } catch (e) {
         console.error(e)
         res.status(500).json({ error: 'Server error' })
+    }
+})
+
+// cancel a booking (student)
+app.patch('/api/bookings/:bookingId/cancel', requireAuth, requireRole('student'), async (req, res) => {
+    try {
+        const bookingId = req.params.bookingId
+        const sql = `
+                        UPDATE bookings
+                        SET status = 'cancelled'
+                        WHERE id = $1
+                        AND student_id = $2
+                        AND status IN ('pending', 'accepted')
+                        RETURNING id, status;
+                    `
+        const { rows } = await db.query(sql, [bookingId, req.user.id])
+        if (rows.length === 0) return res.status(404).json({ error: 'Active booking not found' })
+
+        res.json(rows[0])
+    } catch (e) {
+        console.error(e)
+        res.status(500).json({ error: 'Server error' })
+    }
+})
+
+// accept a booking (tutor)
+app.patch('/api/bookings/:bookingId/accept', requireAuth, requireRole('tutor'), async (req, res) => {
+    try {
+        const bookingId = req.params.bookingId
+        const sql = `
+                        UPDATE bookings b
+                        SET status = 'accepted'
+                        FROM availabilities a
+                        WHERE a.id = b.availability_id
+                        AND b.id = $1
+                        AND a.tutor_id = $2
+                        AND b.status = 'pending'
+                        RETURNING b.id, b.status;
+                    `
+        const { rows } = await db.query(sql, [bookingId, req.user.id])
+        if (rows.length === 0) return res.status(404).json({ error: 'Pending booking not found' })
+
+        res.json(rows[0])
+    } catch (e) {
+        console.error(e)
+        res.status(500).json({ error: 'Server error' })
+    }
+})
+
+// decline a booking (tutor)
+app.patch('/api/bookings/:bookingId/decline', requireAuth, requireRole('tutor'), async (req, res) => {
+    try {
+        const bookingId = req.params.bookingId
+        const sql = `
+                        UPDATE bookings b
+                        SET status = 'declined'
+                        FROM availabilities a
+                        WHERE a.id = b.availability_id
+                        AND b.id = $1
+                        AND a.tutor_id = $2
+                        AND b.status = 'pending'
+                        RETURNING b.id, b.status;
+                    `
+        const { rows } = await db.query(sql, [bookingId, req.user.id])
+        if (rows.length === 0) return res.status(404).json({ error: 'Pending booking not found' })
+
+        res.json(rows[0])
+    } catch (e) {
+        console.error(e)
+        res.status(500).json({ error: 'Server error' })
+    }
+})
+
+// replace my subjects (tutor)
+app.put('/api/me/subjects', requireAuth, requireRole('tutor'), async (req, res) => {
+    let client
+    try {
+        const { subjectIds } = req.body
+        if (!Array.isArray(subjectIds) || !subjectIds.every(Number.isInteger)) {
+            return res.status(400).json({ error: 'subjectIds must be a list of numbers' })
+        }
+
+        // a transaction must use the same connection from start to end
+        client = await db.connect()
+        await client.query('BEGIN')
+
+        // remove the old list
+        await client.query('DELETE FROM tutor_subjects WHERE tutor_id = $1;', [req.user.id])
+
+        // add the new list, unnest makes one row per subject id
+        const sql = `
+                        INSERT INTO tutor_subjects (tutor_id, subject_id)
+                        SELECT $1, unnest($2::int[])
+                        ON CONFLICT DO NOTHING;
+                    `
+        await client.query(sql, [req.user.id, subjectIds])
+
+        await client.query('COMMIT')
+        res.status(204).end()
+    } catch (e) {
+        // undo everything, so the tutor keeps the old list
+        if (client) await client.query('ROLLBACK')
+
+        if (e.code === '23503') {
+            return res.status(400).json({ error: 'One of these subjects does not exist' })
+        }
+        console.error(e)
+        res.status(500).json({ error: 'Server error' })
+    } finally {
+        // give the connection back to the pool
+        if (client) client.release()
     }
 })
 
