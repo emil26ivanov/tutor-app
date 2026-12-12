@@ -520,8 +520,5 @@ app.post('/api/auth/login', async (req, res) => {
     }
 })
 
-
-
-
 const port = PORT || 3000;
 app.listen(port, () => console.log(`Server running on port ${port}`));
