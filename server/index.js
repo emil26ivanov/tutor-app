@@ -361,44 +361,52 @@ app.patch('/api/bookings/:bookingId/decline', requireAuth, requireRole('tutor'),
     }
 })
 
-// replace my subjects (tutor)
-app.put('/api/me/subjects', requireAuth, requireRole('tutor'), async (req, res) => {
-    let client
+
+
+// add a subject I teach (tutor)
+app.post('/api/me/subjects', requireAuth, requireRole('tutor'), async (req, res) => {
     try {
-        const { subjectIds } = req.body
-        if (!Array.isArray(subjectIds) || !subjectIds.every(Number.isInteger)) {
-            return res.status(400).json({ error: 'subjectIds must be a list of numbers' })
-        }
+        const { subjectId } = req.body
+        if (!subjectId) return res.status(400).json({ error: 'subjectId is required' })
 
-        // a transaction must use the same connection from start to end
-        client = await db.connect()
-        await client.query('BEGIN')
-
-        // remove the old list
-        await client.query('DELETE FROM tutor_subjects WHERE tutor_id = $1;', [req.user.id])
-
-        // add the new list, unnest makes one row per subject id
         const sql = `
                         INSERT INTO tutor_subjects (tutor_id, subject_id)
-                        SELECT $1, unnest($2::int[])
-                        ON CONFLICT DO NOTHING;
+                        VALUES ($1, $2)
+                        RETURNING subject_id;
                     `
-        await client.query(sql, [req.user.id, subjectIds])
-
-        await client.query('COMMIT')
-        res.status(204).end()
+        const { rows } = await db.query(sql, [req.user.id, subjectId])
+        res.status(201).json(rows[0])
     } catch (e) {
-        // undo everything, so the tutor keeps the old list
-        if (client) await client.query('ROLLBACK')
-
+        // the pair (tutor, subject) already exists
+        if (e.code === '23505') {
+            return res.status(409).json({ error: 'You already teach this subject' })
+        }
+        // the subject id is not in the subjects table
         if (e.code === '23503') {
-            return res.status(400).json({ error: 'One of these subjects does not exist' })
+            return res.status(404).json({ error: 'Subject not found' })
         }
         console.error(e)
         res.status(500).json({ error: 'Server error' })
-    } finally {
-        // give the connection back to the pool
-        if (client) client.release()
+    }
+})
+
+// remove a subject I teach (tutor)
+app.delete('/api/me/subjects/:subjectId', requireAuth, requireRole('tutor'), async (req, res) => {
+    try {
+        const subjectId = req.params.subjectId
+        const sql = `
+                        DELETE FROM tutor_subjects
+                        WHERE tutor_id = $1
+                        AND subject_id = $2
+                        RETURNING subject_id;
+                    `
+        const { rows } = await db.query(sql, [req.user.id, subjectId])
+        if (rows.length === 0) return res.status(404).json({ error: 'You do not teach this subject' })
+
+        res.status(204).end()
+    } catch (e) {
+        console.error(e)
+        res.status(500).json({ error: 'Server error' })
     }
 })
 
