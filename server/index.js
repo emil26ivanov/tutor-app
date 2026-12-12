@@ -3,7 +3,7 @@ import express from 'express'
 import cors from 'cors'
 import db from './db/pool.js'
 import { hashPassword, verifyPassword } from './services/password.js'
-import { requireAuth } from './middlewares/auth.js'
+import { requireAuth, requireRole } from './middlewares/auth.js'
 import jwt from 'jsonwebtoken'
 
 const app = express()
@@ -108,7 +108,7 @@ app.get('/api/tutors/:tutorId/availabilities', async (req, res) => {
 })
 
 // add a student booking
-app.post('/api/bookings', requireAuth, async (req, res) => {
+app.post('/api/bookings', requireAuth, requireRole('student'), async (req, res) => {
     try {
         const { availabilityId, subjectId, message } = req.body
         const checkAvailable = `
@@ -145,6 +145,127 @@ app.post('/api/bookings', requireAuth, async (req, res) => {
         if (e.code === '23505') {
             return res.status(409).json({ error: 'This time slot is already booked' })
         }
+        console.error(e)
+        res.status(500).json({ error: 'Server error' })
+    }
+})
+
+// get my availabilities (tutor)
+app.get('/api/me/availabilities', requireAuth, requireRole('tutor'), async (req, res) => {
+    try {
+        const sql = `
+                        SELECT a.id, a.start_at, a.end_at, b.status
+                        FROM availabilities a
+                        LEFT JOIN bookings b
+                        ON b.availability_id = a.id
+                        AND b.status IN ('pending', 'accepted')
+                        WHERE a.tutor_id = $1
+                        ORDER BY a.start_at;
+                    `
+        const { rows: availabilities } = await db.query(sql, [req.user.id])
+        res.json(availabilities)
+    } catch (e) {
+        console.error(e)
+        res.status(500).json({ error: 'Server error' })
+    }
+})
+
+// add an availability (tutor)
+app.post('/api/me/availabilities', requireAuth, requireRole('tutor'), async (req, res) => {
+    try {
+        const { startAt, endAt } = req.body
+        if (!startAt || !endAt) return res.status(400).json({ error: 'start and end are required' })
+
+        // text -> real dates, so we can compare them
+        const start = new Date(startAt)
+        const end = new Date(endAt)
+
+        //check dates
+        if (isNaN(start) || isNaN(end)) return res.status(400).json({ error: 'invalid date' })
+        if (start <= new Date()) return res.status(400).json({ error: 'the start must be in the future' })
+        if (end <= start) return res.status(400).json({ error: 'the end must be after the start' })
+
+        //check if it overlaps another slot of this tutor
+        const checkOverlap = `
+                                SELECT id
+                                FROM availabilities
+                                WHERE tutor_id = $1
+                                AND start_at < $3
+                                AND end_at > $2;
+                            `
+        const { rows: overlaps } = await db.query(checkOverlap, [req.user.id, start, end])
+        if (overlaps.length > 0) return res.status(409).json({ error: 'you already have a slot at this time' })
+
+        const sql = `
+                        INSERT INTO availabilities (tutor_id, start_at, end_at)
+                        VALUES ($1, $2, $3)
+                        RETURNING id, start_at, end_at;
+                    `
+        const { rows } = await db.query(sql, [req.user.id, start, end])
+        res.status(201).json(rows[0])
+    } catch (e) {
+        console.error(e)
+        res.status(500).json({ error: 'Server error' })
+    }
+})
+
+// delete an availability (tutor)
+app.delete('/api/me/availabilities/:availabilityId', requireAuth, requireRole('tutor'), async (req, res) => {
+    try {
+        const availabilityId = req.params.availabilityId
+        const sql = `
+                        DELETE FROM availabilities
+                        WHERE id = $1
+                        AND tutor_id = $2
+                        RETURNING id;
+                    `
+        const { rows } = await db.query(sql, [availabilityId, req.user.id])
+        if (rows.length === 0) return res.status(404).json({ error: 'Time slot not found' })
+
+        res.status(204).end()
+    } catch (e) {
+        // a booking still points to this slot
+        if (e.code === '23503') {
+            return res.status(409).json({ error: 'This time slot has a booking, you cannot delete it' })
+        }
+        console.error(e)
+        res.status(500).json({ error: 'Server error' })
+    }
+})
+
+// get my bookings (student or tutor)
+app.get('/api/me/bookings', requireAuth, async (req, res) => {
+    try {
+        // a student sees the tutor's name
+        const studentSql = `
+                        SELECT b.id, b.status, b.message,
+                               a.start_at, a.end_at,
+                               s.name AS subject,
+                               u.first_name, u.last_name
+                        FROM bookings b
+                        JOIN availabilities a ON a.id = b.availability_id
+                        JOIN subjects s ON s.id = b.subject_id
+                        JOIN users u ON u.id = a.tutor_id
+                        WHERE b.student_id = $1
+                        ORDER BY a.start_at;
+                    `
+        // a tutor sees the student's name
+        const tutorSql = `
+                        SELECT b.id, b.status, b.message,
+                               a.start_at, a.end_at,
+                               s.name AS subject,
+                               u.first_name, u.last_name
+                        FROM bookings b
+                        JOIN availabilities a ON a.id = b.availability_id
+                        JOIN subjects s ON s.id = b.subject_id
+                        JOIN users u ON u.id = b.student_id
+                        WHERE a.tutor_id = $1
+                        ORDER BY a.start_at;
+                    `
+        const sql = req.user.role === 'tutor' ? tutorSql : studentSql
+        const { rows: bookings } = await db.query(sql, [req.user.id])
+        res.json(bookings)
+    } catch (e) {
         console.error(e)
         res.status(500).json({ error: 'Server error' })
     }

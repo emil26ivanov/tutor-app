@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken'
 
+//checks if authorized  
 export function requireAuth(req, res, next) {
     //get token
     const header = req.headers.authorization || ''
@@ -22,4 +23,15 @@ export function requireAuth(req, res, next) {
     }
 
     next()
+}
+
+//check role of user
+export function requireRole(role) {
+    return (req, res, next) => {
+        if (req.user.role !== role) {
+            return res.status(403).json({ error: 'you are not allowed to do this' })
+        }
+
+        next()
+    }
 }
