@@ -26,17 +26,17 @@ INSERT INTO tutor_subjects (tutor_id, subject_id) VALUES
 
 -- 4. Time slots, in Montreal time
 INSERT INTO availabilities (tutor_id, start_at, end_at) VALUES
-    ((SELECT id FROM users WHERE email = 'john.pork@example.com'), '2026-12-15 14:00 America/Toronto', '2026-12-15 15:00 America/Toronto'),
-    ((SELECT id FROM users WHERE email = 'john.pork@example.com'), '2026-12-16 10:00 America/Toronto', '2026-12-16 11:00 America/Toronto'),
-    ((SELECT id FROM users WHERE email = 'marie.tremblay@example.com'), '2026-12-15 16:00 America/Toronto', '2026-12-15 17:00 America/Toronto'),
-    ((SELECT id FROM users WHERE email = 'marie.tremblay@example.com'), '2026-12-17 13:00 America/Toronto', '2026-12-17 14:00 America/Toronto');
+    ((SELECT id FROM users WHERE email = 'john.pork@example.com'), '2027-01-19 14:00 America/Toronto', '2027-01-19 15:00 America/Toronto'),
+    ((SELECT id FROM users WHERE email = 'john.pork@example.com'), '2027-01-20 10:00 America/Toronto', '2027-01-20 11:00 America/Toronto'),
+    ((SELECT id FROM users WHERE email = 'marie.tremblay@example.com'), '2027-01-19 16:00 America/Toronto', '2027-01-19 17:00 America/Toronto'),
+    ((SELECT id FROM users WHERE email = 'marie.tremblay@example.com'), '2027-01-21 13:00 America/Toronto', '2027-01-21 14:00 America/Toronto');
 
 -- 5. Bookings
 INSERT INTO bookings (availability_id, student_id, subject_id, status, message) VALUES
     (
         (SELECT id FROM availabilities
          WHERE tutor_id = (SELECT id FROM users WHERE email = 'john.pork@example.com')
-           AND start_at = '2026-12-15 14:00 America/Toronto'),
+           AND start_at = '2027-01-19 14:00 America/Toronto'),
         (SELECT id FROM users WHERE email = 'lucas.gagnon@example.com'),
         (SELECT id FROM subjects WHERE name = 'Mathématiques'),
         'pending',
@@ -45,7 +45,7 @@ INSERT INTO bookings (availability_id, student_id, subject_id, status, message) 
     (
         (SELECT id FROM availabilities
          WHERE tutor_id = (SELECT id FROM users WHERE email = 'marie.tremblay@example.com')
-           AND start_at = '2026-12-15 16:00 America/Toronto'),
+           AND start_at = '2027-01-19 16:00 America/Toronto'),
         (SELECT id FROM users WHERE email = 'sarah.roy@example.com'),
         (SELECT id FROM subjects WHERE name = 'Français'),
         'accepted',

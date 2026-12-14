@@ -1,5 +1,11 @@
 import bcrypt from 'bcrypt'
 
+/*
+
+bcrypt funtions are here
+
+*/
+
 //salting the pw 2^10
 const SALT_ROUNDS = 10;
 

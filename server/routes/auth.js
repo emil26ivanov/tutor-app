@@ -85,7 +85,7 @@ router.post('/login', async (req, res) => {
         //JWT token
         const token = jwt.sign({ sub: user.id, role: user.role }, JWT_SECRET, { expiresIn: JWT_DURATION })
         //return
-        res.json({ token })
+        res.json({ token, role: user.role })
     } catch (e) {
         console.error(e)
         res.status(500).json({ error: 'Server error' })
