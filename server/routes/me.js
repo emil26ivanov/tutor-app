@@ -1,10 +1,16 @@
 //imports
 import { Router } from 'express'
 import db from '../db/pool.js'
+import { checkId } from '../middlewares/checkId.js'
 import { requireAuth, requireRole } from '../middlewares/auth.js'
+import { isId, hasErrors } from '../services/validation.js'
 
 //me routes
 const router = Router()
+
+//check ids
+router.param('availabilityId', checkId)
+router.param('subjectId', checkId)
 
 //get my slots
 router.get('/availabilities', requireAuth, requireRole('tutor'), async (req, res) => {
@@ -32,17 +38,23 @@ router.get('/availabilities', requireAuth, requireRole('tutor'), async (req, res
 router.post('/availabilities', requireAuth, requireRole('tutor'), async (req, res) => {
     try {
         //get data
-        const { startAt, endAt } = req.body
-        if (!startAt || !endAt) return res.status(400).json({ error: 'start and end are required' })
+        const { startAt, endAt } = req.body ?? {}
 
         //make dates
         const start = new Date(startAt)
         const end = new Date(endAt)
 
         //check dates
-        if (isNaN(start) || isNaN(end)) return res.status(400).json({ error: 'invalid date' })
-        if (start <= new Date()) return res.status(400).json({ error: 'the start must be in the future' })
-        if (end <= start) return res.status(400).json({ error: 'the end must be after the start' })
+        const errors = {}
+        if (!startAt) errors.startAt = 'Start is required'
+        else if (isNaN(start)) errors.startAt = 'Start is not a valid date'
+        else if (start <= new Date()) errors.startAt = 'Start must be in the future'
+
+        if (!endAt) errors.endAt = 'End is required'
+        else if (isNaN(end)) errors.endAt = 'End is not a valid date'
+        else if (end <= start) errors.endAt = 'End must be after the start'
+
+        if (hasErrors(errors)) return res.status(422).json({ errors })
 
         //check overlap
         const checkOverlap = `
@@ -139,8 +151,11 @@ router.get('/bookings', requireAuth, async (req, res) => {
 router.post('/subjects', requireAuth, requireRole('tutor'), async (req, res) => {
     try {
         //get data
-        const { subjectId } = req.body
-        if (!subjectId) return res.status(400).json({ error: 'subjectId is required' })
+        const { subjectId } = req.body ?? {}
+        //check inputs
+        const errors = {}
+        if (!isId(subjectId)) errors.subjectId = 'Subject is required'
+        if (hasErrors(errors)) return res.status(422).json({ errors })
 
         //query
         const sql = `

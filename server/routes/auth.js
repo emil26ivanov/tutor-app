@@ -3,6 +3,7 @@ import { Router } from 'express'
 import jwt from 'jsonwebtoken'
 import db from '../db/pool.js'
 import { hashPassword, verifyPassword } from '../services/password.js'
+import { isEmpty, hasErrors } from '../services/validation.js'
 
 const JWT_SECRET = process.env.JWT_SECRET
 const JWT_DURATION = '1d'
@@ -14,13 +15,26 @@ const router = Router()
 router.post('/register', async (req, res) => {
     try {
         //get data
-        const { firstName, lastName, email, password, role } = req.body
+        const { firstName, lastName, email, password, role } = req.body ?? {}
         //check inputs
-        if (!firstName || !lastName || !email || !password || !role) return res.status(400).json({ error: "something is missing in the registration" })
-        if (password.length < 8) return res.status(400).json({ error: "password isnt allowed" })
+        const errors = {}
+        if (isEmpty(firstName)) errors.firstName = 'First name is required'
+        else if (firstName.length > 50) errors.firstName = 'First name must be 50 characters or less'
+
+        if (isEmpty(lastName)) errors.lastName = 'Last name is required'
+        else if (lastName.length > 50) errors.lastName = 'Last name must be 50 characters or less'
+
+        if (isEmpty(email)) errors.email = 'Email is required'
+        else if (!email.includes('@')) errors.email = 'Email is invalid'
+        else if (email.length > 254) errors.email = 'Email is too long'
+
+        if (isEmpty(password)) errors.password = 'Password is required'
+        else if (password.length < 8) errors.password = 'Password must be at least 8 characters'
+
         const roles = ['student', 'tutor']
-        if (!roles.includes(role)) return res.status(400).json({ error: "role is incorrect" })
-        if (!email.includes('@')) return res.status(400).json({ error: "email is incorrect" })
+        if (!roles.includes(role)) errors.role = 'Role must be student or tutor'
+
+        if (hasErrors(errors)) return res.status(422).json({ errors })
 
         //hash pw
         const hashedPassword = await hashPassword(password)
@@ -49,8 +63,12 @@ router.post('/register', async (req, res) => {
 router.post('/login', async (req, res) => {
     try {
         //get inputs
-        const { email, password } = req.body
-        if (!email || !password) return res.status(400).json({ error: "email and password are required" })
+        const { email, password } = req.body ?? {}
+        //check inputs
+        const errors = {}
+        if (isEmpty(email)) errors.email = 'Email is required'
+        if (isEmpty(password)) errors.password = 'Password is required'
+        if (hasErrors(errors)) return res.status(422).json({ errors })
 
         //find user
         const sql = `

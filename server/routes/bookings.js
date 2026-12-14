@@ -1,16 +1,28 @@
 //imports
 import { Router } from 'express'
 import db from '../db/pool.js'
+import { checkId } from '../middlewares/checkId.js'
 import { requireAuth, requireRole } from '../middlewares/auth.js'
+import { isId, hasErrors } from '../services/validation.js'
 
 //bookings routes
 const router = Router()
+
+//check ids
+router.param('bookingId', checkId)
 
 //add booking
 router.post('/', requireAuth, requireRole('student'), async (req, res) => {
     try {
         //get data
-        const { availabilityId, subjectId, message } = req.body
+        const { availabilityId, subjectId, message } = req.body ?? {}
+        //check inputs
+        const errors = {}
+        if (!isId(availabilityId)) errors.availabilityId = 'Time slot is required'
+        if (!isId(subjectId)) errors.subjectId = 'Subject is required'
+        if (message && typeof message !== 'string') errors.message = 'Message must be text'
+        if (hasErrors(errors)) return res.status(422).json({ errors })
+
         //query
         const checkAvailable = `
                                     SELECT a.start_at > now() AS is_future,
@@ -29,12 +41,9 @@ router.post('/', requireAuth, requireRole('student'), async (req, res) => {
         if (!slot) {
             return res.status(404).json({ error: 'Time slot not found' })
         }
-        if (!slot.is_future) {
-            return res.status(400).json({ error: 'This time slot has already passed' })
-        }
-        if (!slot.teaches_subject) {
-            return res.status(400).json({ error: 'This tutor does not teach this subject' })
-        }
+        if (!slot.is_future) errors.availabilityId = 'This time slot has already passed'
+        if (!slot.teaches_subject) errors.subjectId = 'This tutor does not teach this subject'
+        if (hasErrors(errors)) return res.status(422).json({ errors })
 
         //query
         const sql = `

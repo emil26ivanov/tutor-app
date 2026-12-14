@@ -1,9 +1,13 @@
 //imports
 import { Router } from 'express'
 import db from '../db/pool.js'
+import { checkId } from '../middlewares/checkId.js'
 
 //tutors routes
 const router = Router()
+
+//check ids
+router.param('tutorId', checkId)
 
 //get one tutor
 router.get('/:tutorId', async (req, res) => {

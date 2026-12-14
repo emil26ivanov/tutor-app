@@ -128,6 +128,12 @@ export async function addSubject(name) {
     return response.data;
 }
 
+// PUT /subjects/:subjectId
+export async function updateSubject(subjectId, name) {
+    const response = await axios.put(`${API_URL}/subjects/${subjectId}`, { name }, authHeader())
+    return response.data;
+}
+
 // DELETE /subjects/:subjectId
 export async function deleteSubject(subjectId) {
     await axios.delete(`${API_URL}/subjects/${subjectId}`, authHeader())

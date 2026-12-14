@@ -1,10 +1,23 @@
 //imports
 import { Router } from 'express'
 import db from '../db/pool.js'
+import { checkId } from '../middlewares/checkId.js'
 import { requireAuth, requireRole } from '../middlewares/auth.js'
+import { isEmpty, hasErrors } from '../services/validation.js'
 
 //subjects routes
 const router = Router()
+
+//check ids
+router.param('subjectId', checkId)
+
+//checks name
+function checkSubject(name) {
+    const errors = {}
+    if (isEmpty(name)) errors.name = 'Name is required'
+    else if (name.trim().length > 100) errors.name = 'Name must be 100 characters or less'
+    return errors
+}
 
 //get subjects
 router.get('/', async (req, res) => {
@@ -48,9 +61,10 @@ router.get('/:subjectId/tutors', async (req, res) => {
 router.post('/', requireAuth, requireRole('admin'), async (req, res) => {
     try {
         //get data
-        const { name } = req.body
-        if (typeof name !== 'string' || name.trim() === '') return res.status(400).json({ error: 'name is required' })
-        if (name.trim().length > 100) return res.status(400).json({ error: 'name is too long' })
+        const { name } = req.body ?? {}
+        //check inputs
+        const errors = checkSubject(name)
+        if (hasErrors(errors)) return res.status(422).json({ errors })
 
         //query
         const sql = `
@@ -62,6 +76,38 @@ router.post('/', requireAuth, requireRole('admin'), async (req, res) => {
 
         //send
         res.status(201).json(subject[0])
+    } catch (e) {
+        //already there
+        if (e.code === '23505') {
+            return res.status(409).json({ error: 'This subject already exists' })
+        }
+        console.error(e)
+        res.status(500).json({ error: 'Server error' })
+    }
+})
+
+//edit subject
+router.put('/:subjectId', requireAuth, requireRole('admin'), async (req, res) => {
+    try {
+        //get data
+        const subjectId = req.params.subjectId
+        const { name } = req.body ?? {}
+        //check inputs
+        const errors = checkSubject(name)
+        if (hasErrors(errors)) return res.status(422).json({ errors })
+
+        //query
+        const sql = `
+                        UPDATE subjects
+                        SET name = $1
+                        WHERE id = $2
+                        RETURNING id, name;
+                    `
+        const { rows: subject } = await db.query(sql, [name.trim(), subjectId])
+        if (subject.length === 0) return res.status(404).json({ error: 'Subject not found' })
+
+        //send
+        res.json(subject[0])
     } catch (e) {
         //already there
         if (e.code === '23505') {
