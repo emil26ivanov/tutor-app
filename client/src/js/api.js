@@ -2,140 +2,133 @@
 import { API_URL } from "./config";
 import axios from "axios";
 
-/*
+// -- TOKEN --
 
-    TODO LIST FOR FUNCTIONS
-     -- GET --
-    - GET /api/subjects
-    - GET /api/subjects/:subjectId/tutors
-    - GET /api/tutors/:tutorId
-    - GET /api/tutors/:tutorId/availabilities
-    - GET /api/tutors/:tutorId/subjects
-    - GET /api/me/availabilities
-    - GET /api/me/bookings
-
-     -- POST --
-    - POST /api/bookings
-    - POST /api/me/availabilities
-    - POST /api/me/subjects
-    - POST /api/subjects
-    - POST /api/auth/register
-    - POST /api/auth/login
-
-     -- PATCH --
-    - PATCH /api/bookings/:bookingId/cancel
-    - PATCH /api/bookings/:bookingId/accept
-    - PATCH /api/bookings/:bookingId/decline
-
-     -- DELETE -- 
-    - DELETE /api/me/availabilities/:availabilityId
-    - DELETE /api/me/subjects/:subjectId
-    - DELETE /api/subjects/:subjectId
-*/
+// gives the header with the token, used by all the private functions
+function authHeader() {
+    const token = localStorage.getItem('token')
+    return { headers: { Authorization: `Bearer ${token}` } }
+}
 
 // -- LOGIN --
 
 // POST /auth/register
 export async function register(user) {
-
+    const response = await axios.post(`${API_URL}/auth/register`, user)
+    return response.data;
 }
 
 // POST /auth/login
 export async function login(email, password) {
-
+    const response = await axios.post(`${API_URL}/auth/login`, { email, password })
+    return response.data;
 }
 
 // -- EVERYONE --
 
 // GET /subjects
 export async function getSubjects() {
-
+    const response = await axios.get(`${API_URL}/subjects`)
+    return response.data;
 }
 
 // GET /subjects/:subjectId/tutors
 export async function getTutorsBySubject(subjectId) {
-
+    const response = await axios.get(`${API_URL}/subjects/${subjectId}/tutors`)
+    return response.data;
 }
 
 // GET /tutors/:tutorId
 export async function getTutor(tutorId) {
-
+    const response = await axios.get(`${API_URL}/tutors/${tutorId}`)
+    return response.data;
 }
 
 // GET /tutors/:tutorId/availabilities
 export async function getTutorAvailabilities(tutorId) {
-
+    const response = await axios.get(`${API_URL}/tutors/${tutorId}/availabilities`)
+    return response.data;
 }
 
 // GET /tutors/:tutorId/subjects
 export async function getTutorSubjects(tutorId) {
-
+    const response = await axios.get(`${API_URL}/tutors/${tutorId}/subjects`)
+    return response.data;
 }
 
 // -- STUDENT --
 
 // POST /bookings
 export async function createBooking(booking) {
-
+    const response = await axios.post(`${API_URL}/bookings`, booking, authHeader())
+    return response.data;
 }
 
 // PATCH /bookings/:bookingId/cancel
 export async function cancelBooking(bookingId) {
-
+    const response = await axios.patch(`${API_URL}/bookings/${bookingId}/cancel`, {}, authHeader())
+    return response.data;
 }
 
 // -- STUDENT AND TUTOR --
 
 // GET /me/bookings
 export async function getMyBookings() {
-
+    const response = await axios.get(`${API_URL}/me/bookings`, authHeader())
+    return response.data;
 }
 
 // -- TUTOR --
 
 // GET /me/availabilities
 export async function getMyAvailabilities() {
-
+    const response = await axios.get(`${API_URL}/me/availabilities`, authHeader())
+    return response.data;
 }
 
 // POST /me/availabilities
 export async function addAvailability(startAt, endAt) {
-
+    const response = await axios.post(`${API_URL}/me/availabilities`, { startAt, endAt }, authHeader())
+    return response.data;
 }
 
 // DELETE /me/availabilities/:availabilityId
 export async function deleteAvailability(availabilityId) {
-
+    await axios.delete(`${API_URL}/me/availabilities/${availabilityId}`, authHeader())
 }
 
 // POST /me/subjects
 export async function addMySubject(subjectId) {
-
+    const response = await axios.post(`${API_URL}/me/subjects`, { subjectId }, authHeader())
+    return response.data;
 }
 
 // DELETE /me/subjects/:subjectId
 export async function removeMySubject(subjectId) {
-
+    await axios.delete(`${API_URL}/me/subjects/${subjectId}`, authHeader())
 }
 
 // PATCH /bookings/:bookingId/accept
 export async function acceptBooking(bookingId) {
-
+    const response = await axios.patch(`${API_URL}/bookings/${bookingId}/accept`, {}, authHeader())
+    return response.data;
 }
 
 // PATCH /bookings/:bookingId/decline
 export async function declineBooking(bookingId) {
-
+    const response = await axios.patch(`${API_URL}/bookings/${bookingId}/decline`, {}, authHeader())
+    return response.data;
 }
 
 // -- ADMIN --
 
 // POST /subjects
 export async function addSubject(name) {
-
+    const response = await axios.post(`${API_URL}/subjects`, { name }, authHeader())
+    return response.data;
 }
 
 // DELETE /subjects/:subjectId
 export async function deleteSubject(subjectId) {
-
+    await axios.delete(`${API_URL}/subjects/${subjectId}`, authHeader())
 }
