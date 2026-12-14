@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken'
 
-//checks if authorized  
+//checks if authorized
 export function requireAuth(req, res, next) {
     //get token
     const header = req.headers.authorization || ''
@@ -10,13 +10,13 @@ export function requireAuth(req, res, next) {
         return res.status(401).json({ error: 'not authenticated' })
     }
 
-    // "Bearer eyJ..." -> keep only the second part
+    //keep token part
     const token = header.split(' ')[1]
 
-    // check token
+    //check token
     try {
         const payload = jwt.verify(token, process.env.JWT_SECRET)
-        // save the user so the route can read it
+        //save user
         req.user = { id: payload.sub, role: payload.role }
     } catch (e) {
         return res.status(401).json({ error: 'invalid or expired token' })
