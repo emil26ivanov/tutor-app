@@ -6,7 +6,7 @@ import { createRouter, createWebHistory } from "vue-router";
 
 //my routes
 const router = createRouter({
-    history: createWebHistory(import.meta.env.BASE_URL), // TODO later
+    history: createWebHistory(import.meta.env.BASE_URL),
     routes: [ //in here my routes
         /*
          * each {} is a route that can have: 
@@ -16,7 +16,7 @@ const router = createRouter({
          *      redirect (send URL somewhere else), 
          *      props ( URL parameters)
          */
-        
-        {}
     ]
 })
+
+export default router;
