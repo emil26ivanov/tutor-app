@@ -22,6 +22,7 @@ app.use(cors())
  *  - good for separating routes bc it gets messy when all the routes are in 1 file
  *  - this page now only handles to listening to server middlewares (connects everything)
  *  - routes now all have separate files
+ *  - works similar to vue router
  */
 
 //routers
