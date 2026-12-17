@@ -1,0 +1,142 @@
+/* Fonts: Geist (text) and Geist Mono (times, dates) */
+@import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap');
+
+/* -- DESIGN TOKENS (same as the Figma style guide) -- */
+:root {
+    /* colors */
+    --background: #ffffff;
+    --foreground: #0a0a0a;
+    --card: #ffffff;
+    --primary: #155dfc;
+    --primary-foreground: #fafafa;
+    --primary-subtle: #eff6ff;
+    --primary-subtle-foreground: #1447e6;
+    --secondary: #f5f5f5;
+    --muted: #f5f5f5;
+    --muted-foreground: #6b6b6b;
+    --accent: #f5f5f5;
+    --border: #e5e5e5;
+    --input: #8f8f8f;
+    --ring: #2b7fff;
+    --destructive: #e7000b;
+    --destructive-text: #c10007;
+
+    /* subject tones */
+    --blue-bg: #eff6ff;
+    --blue-fg: #1447e6;
+    --violet-bg: #f5f3ff;
+    --violet-fg: #7008e7;
+    --orange-bg: #fff7ed;
+    --orange-fg: #ca3500;
+
+    /* booking statuses */
+    --pending-bg: #fffbeb;
+    --pending-text: #bb4d00;
+    --accepted-bg: #f0fdf4;
+    --accepted-text: #008236;
+    --declined-bg: #fef2f2;
+    --declined-text: #c10007;
+    --cancelled-bg: #f5f5f5;
+    --cancelled-text: #6b6b6b;
+
+    /* spacing */
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 32px;
+    --space-2xl: 48px;
+
+    /* corner radius */
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 10px;
+    --radius-xl: 14px;
+    --radius-full: 999px;
+
+    /* shadows (two layers) */
+    --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.05), 0 1px 1px rgb(0 0 0 / 0.03);
+    --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.08), 0 1px 2px -1px rgb(0 0 0 / 0.06);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+
+    /* fonts */
+    --font-sans: 'Geist', system-ui, sans-serif;
+    --font-mono: 'Geist Mono', ui-monospace, monospace;
+}
+
+/* -- RESET -- */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+/* -- BASE -- */
+body {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.5;
+    color: var(--foreground);
+    background: var(--background);
+    -webkit-font-smoothing: antialiased;
+}
+
+h1 { font-size: 36px; line-height: 40px; font-weight: 600; letter-spacing: -0.025em; }
+h2 { font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -0.025em; }
+h3 { font-size: 20px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em; }
+h4 { font-size: 18px; line-height: 28px; font-weight: 600; letter-spacing: -0.01em; }
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+img,
+svg {
+    display: block;
+}
+
+/* visible focus ring for keyboard users */
+:focus-visible {
+    outline: 3px solid color-mix(in srgb, var(--ring) 50%, transparent);
+    outline-offset: 2px;
+}
+
+/* -- HELPERS -- */
+
+/* page width, centered */
+.container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: var(--space-xl) var(--space-md);
+}
+
+/* times and dates */
+.mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+}
+
+/* grey secondary text */
+.muted {
+    color: var(--muted-foreground);
+}
+
+/* mobile: bigger titles stay readable */
+@media (max-width: 640px) {
+    h1 { font-size: 30px; line-height: 36px; }
+}
