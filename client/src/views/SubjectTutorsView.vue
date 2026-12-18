@@ -49,7 +49,7 @@ onMounted(async () => {
         </div>
 
         <div v-else class="list">
-            <TutorCard v-for="tutor in tutors" :key="tutor.id" :tutor="tutor" />
+            <TutorCard v-for="tutor in tutors" :key="tutor.id" :tutor="tutor" :subject-id="id" />
         </div>
     </main>
 </template>

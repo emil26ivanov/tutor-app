@@ -3,9 +3,17 @@ import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 
 //the tutor to show: { id, first_name, last_name }
+//subjectId (optional): subject the student came from, to pre-select it on the profile
 const props = defineProps({
-    tutor: { type: Object, required: true }
+    tutor: { type: Object, required: true },
+    subjectId: { type: String, default: '' }
 })
+
+//"/tutors/2" or "/tutors/2?subject=1"
+const profileLink = computed(() => ({
+    path: `/tutors/${props.tutor.id}`,
+    query: props.subjectId ? { subject: props.subjectId } : {}
+}))
 
 //"John Pork" -> "JP"
 const initials = computed(() => props.tutor.first_name[0] + props.tutor.last_name[0])
@@ -17,7 +25,7 @@ const initials = computed(() => props.tutor.first_name[0] + props.tutor.last_nam
 
         <h3>{{ tutor.first_name }} {{ tutor.last_name }}</h3>
 
-        <RouterLink :to="`/tutors/${tutor.id}`" class="button">Voir le profil</RouterLink>
+        <RouterLink :to="profileLink" class="button">Voir le profil</RouterLink>
     </article>
 </template>
 
