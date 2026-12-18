@@ -1,7 +1,17 @@
 <script setup>
-import { RouterLink } from 'vue-router';
+import { RouterLink, useRouter } from 'vue-router';
 import { GraduationCap } from 'lucide-vue-next';
 
+const router = useRouter()
+
+function handleDisconnect() {
+    //remove token from localStorage
+    localStorage.removeItem('token')
+    localStorage.removeItem('role')
+
+    //redirect user to login page after dc
+    router.push('/login')
+}
 
 </script>
 
@@ -20,7 +30,7 @@ import { GraduationCap } from 'lucide-vue-next';
             <RouterLink to="/tutor/availabilities">Disponibilités</RouterLink>
             <RouterLink to="/tutor/subjects">Mes matières</RouterLink>
         </nav>
-        <button>Déconnexion</button>
+        <button @click="handleDisconnect">Déconnexion</button>
     </header>
 </template>
 
