@@ -1,10 +1,12 @@
 <script setup>
-import { RouterLink, RouterView } from 'vue-router';
+import { RouterLink, RouterView, useRoute } from 'vue-router';
 import SiteHeader from '@/components/SiteHeader.vue';
+
+const route = useRoute();
 </script>
 
 <template>
-  <SiteHeader />
+  <SiteHeader v-if="!route.meta.hideHeader" />
   <RouterView />
 </template>
 
