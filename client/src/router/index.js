@@ -13,7 +13,7 @@ import TutorSubjectsView from "@/views/TutorSubjectsView.vue";
 import AdminSubjectsView from "@/views/AdminSubjectsView.vue";
 import NotFoundView from "@/views/NotFoundView.vue";
 //home page of each role
-import { homeByRole } from "@/js/auth";
+import { homeByRole, hasValidToken, clearSession } from "@/js/auth";
 
 //my routes
 const router = createRouter({
@@ -118,6 +118,9 @@ const router = createRouter({
 // meta.public = no account needed
 // meta.role   = only this role can open the page
 router.beforeEach((to) => {
+    //expired or broken token -> forget it, the user is logged out
+    if (localStorage.getItem('token') && !hasValidToken()) clearSession()
+
     const token = localStorage.getItem('token')
     const role = localStorage.getItem('role')
 

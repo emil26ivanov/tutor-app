@@ -1,6 +1,24 @@
 // imports
 import { API_URL } from "./config";
 import axios from "axios";
+import { clearSession } from "./auth";
+
+// -- EXPIRED SESSION --
+
+// runs on every API error: if the server refuses our token (401),
+// the session is over -> forget it and go back to the login page
+// (only for requests that sent a token, so a wrong password on login is not caught here)
+axios.interceptors.response.use(
+    response => response,
+    error => {
+        const sentToken = error.config?.headers?.Authorization
+        if (error.response?.status === 401 && sentToken) {
+            clearSession()
+            window.location.href = '/login'
+        }
+        return Promise.reject(error)
+    }
+)
 
 // -- TOKEN --
 
