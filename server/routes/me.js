@@ -30,7 +30,7 @@ router.get('/availabilities', requireAuth, requireRole('tutor'), async (req, res
         res.json(availabilities)
     } catch (e) {
         console.error(e)
-        res.status(500).json({ error: 'Server error' })
+        res.status(500).json({ error: 'Erreur du serveur.' })
     }
 })
 
@@ -46,13 +46,13 @@ router.post('/availabilities', requireAuth, requireRole('tutor'), async (req, re
 
         //check dates
         const errors = {}
-        if (!startAt) errors.startAt = 'Start is required'
-        else if (isNaN(start)) errors.startAt = 'Start is not a valid date'
-        else if (start <= new Date()) errors.startAt = 'Start must be in the future'
+        if (!startAt) errors.startAt = 'Le début est obligatoire.'
+        else if (isNaN(start)) errors.startAt = "Le début n'est pas une date valide."
+        else if (start <= new Date()) errors.startAt = 'Le début doit être dans le futur.'
 
-        if (!endAt) errors.endAt = 'End is required'
-        else if (isNaN(end)) errors.endAt = 'End is not a valid date'
-        else if (end <= start) errors.endAt = 'End must be after the start'
+        if (!endAt) errors.endAt = 'La fin est obligatoire.'
+        else if (isNaN(end)) errors.endAt = "La fin n'est pas une date valide."
+        else if (end <= start) errors.endAt = 'La fin doit être après le début.'
 
         if (hasErrors(errors)) return res.status(422).json({ errors })
 
@@ -65,7 +65,7 @@ router.post('/availabilities', requireAuth, requireRole('tutor'), async (req, re
                                 AND end_at > $2;
                             `
         const { rows: overlaps } = await db.query(checkOverlap, [req.user.id, start, end])
-        if (overlaps.length > 0) return res.status(409).json({ error: 'you already have a slot at this time' })
+        if (overlaps.length > 0) return res.status(409).json({ error: 'Tu as déjà un créneau à ce moment-là.' })
 
         //query
         const sql = `
@@ -78,7 +78,7 @@ router.post('/availabilities', requireAuth, requireRole('tutor'), async (req, re
         res.status(201).json(rows[0])
     } catch (e) {
         console.error(e)
-        res.status(500).json({ error: 'Server error' })
+        res.status(500).json({ error: 'Erreur du serveur.' })
     }
 })
 
@@ -94,17 +94,17 @@ router.delete('/availabilities/:availabilityId', requireAuth, requireRole('tutor
                         RETURNING id;
                     `
         const { rows } = await db.query(sql, [availabilityId, req.user.id])
-        if (rows.length === 0) return res.status(404).json({ error: 'Time slot not found' })
+        if (rows.length === 0) return res.status(404).json({ error: 'Créneau introuvable.' })
 
         //send
         res.status(204).end()
     } catch (e) {
         //has booking
         if (e.code === '23503') {
-            return res.status(409).json({ error: 'This time slot has a booking, you cannot delete it' })
+            return res.status(409).json({ error: 'Ce créneau a une réservation, il ne peut pas être supprimé.' })
         }
         console.error(e)
-        res.status(500).json({ error: 'Server error' })
+        res.status(500).json({ error: 'Erreur du serveur.' })
     }
 })
 
@@ -143,7 +143,7 @@ router.get('/bookings', requireAuth, async (req, res) => {
         res.json(bookings)
     } catch (e) {
         console.error(e)
-        res.status(500).json({ error: 'Server error' })
+        res.status(500).json({ error: 'Erreur du serveur.' })
     }
 })
 
@@ -154,7 +154,7 @@ router.post('/subjects', requireAuth, requireRole('tutor'), async (req, res) => 
         const { subjectId } = req.body ?? {}
         //check inputs
         const errors = {}
-        if (!isId(subjectId)) errors.subjectId = 'Subject is required'
+        if (!isId(subjectId)) errors.subjectId = 'Choisis une matière.'
         if (hasErrors(errors)) return res.status(422).json({ errors })
 
         //query
@@ -169,14 +169,14 @@ router.post('/subjects', requireAuth, requireRole('tutor'), async (req, res) => 
     } catch (e) {
         //already there
         if (e.code === '23505') {
-            return res.status(409).json({ error: 'You already teach this subject' })
+            return res.status(409).json({ error: 'Tu enseignes déjà cette matière.' })
         }
         //doesnt exist
         if (e.code === '23503') {
-            return res.status(404).json({ error: 'Subject not found' })
+            return res.status(404).json({ error: 'Matière introuvable.' })
         }
         console.error(e)
-        res.status(500).json({ error: 'Server error' })
+        res.status(500).json({ error: 'Erreur du serveur.' })
     }
 })
 
@@ -192,13 +192,13 @@ router.delete('/subjects/:subjectId', requireAuth, requireRole('tutor'), async (
                         RETURNING subject_id;
                     `
         const { rows } = await db.query(sql, [req.user.id, subjectId])
-        if (rows.length === 0) return res.status(404).json({ error: 'You do not teach this subject' })
+        if (rows.length === 0) return res.status(404).json({ error: "Tu n'enseignes pas cette matière." })
 
         //send
         res.status(204).end()
     } catch (e) {
         console.error(e)
-        res.status(500).json({ error: 'Server error' })
+        res.status(500).json({ error: 'Erreur du serveur.' })
     }
 })
 

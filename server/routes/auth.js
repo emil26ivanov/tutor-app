@@ -18,21 +18,21 @@ router.post('/register', async (req, res) => {
         const { firstName, lastName, email, password, role } = req.body ?? {}
         //check inputs
         const errors = {}
-        if (isEmpty(firstName)) errors.firstName = 'First name is required'
-        else if (firstName.length > 50) errors.firstName = 'First name must be 50 characters or less'
+        if (isEmpty(firstName)) errors.firstName = 'Le prénom est obligatoire.'
+        else if (firstName.length > 50) errors.firstName = 'Le prénom doit faire 50 caractères ou moins.'
 
-        if (isEmpty(lastName)) errors.lastName = 'Last name is required'
-        else if (lastName.length > 50) errors.lastName = 'Last name must be 50 characters or less'
+        if (isEmpty(lastName)) errors.lastName = 'Le nom est obligatoire.'
+        else if (lastName.length > 50) errors.lastName = 'Le nom doit faire 50 caractères ou moins.'
 
-        if (isEmpty(email)) errors.email = 'Email is required'
-        else if (!email.includes('@')) errors.email = 'Email is invalid'
-        else if (email.length > 254) errors.email = 'Email is too long'
+        if (isEmpty(email)) errors.email = 'Le courriel est obligatoire.'
+        else if (!email.includes('@')) errors.email = "Le courriel n'est pas valide."
+        else if (email.length > 254) errors.email = 'Le courriel est trop long.'
 
-        if (isEmpty(password)) errors.password = 'Password is required'
-        else if (password.length < 8) errors.password = 'Password must be at least 8 characters'
+        if (isEmpty(password)) errors.password = 'Le mot de passe est obligatoire.'
+        else if (password.length < 8) errors.password = 'Le mot de passe doit avoir au moins 8 caractères.'
 
         const roles = ['student', 'tutor']
-        if (!roles.includes(role)) errors.role = 'Role must be student or tutor'
+        if (!roles.includes(role)) errors.role = 'Choisis élève ou tuteur.'
 
         if (hasErrors(errors)) return res.status(422).json({ errors })
 
@@ -52,10 +52,10 @@ router.post('/register', async (req, res) => {
     } catch (e) {
         //already there
         if (e.code === '23505') {
-            return res.status(409).json({ error: 'This email is already used' })
+            return res.status(409).json({ error: 'Ce courriel est déjà utilisé. Connecte-toi ou utilise une autre adresse.' })
         }
         console.error(e)
-        res.status(500).json({ error: 'Server error' })
+        res.status(500).json({ error: 'Erreur du serveur.' })
     }
 })
 
@@ -66,8 +66,8 @@ router.post('/login', async (req, res) => {
         const { email, password } = req.body ?? {}
         //check inputs
         const errors = {}
-        if (isEmpty(email)) errors.email = 'Email is required'
-        if (isEmpty(password)) errors.password = 'Password is required'
+        if (isEmpty(email)) errors.email = 'Le courriel est obligatoire.'
+        if (isEmpty(password)) errors.password = 'Le mot de passe est obligatoire.'
         if (hasErrors(errors)) return res.status(422).json({ errors })
 
         //find user
@@ -79,16 +79,16 @@ router.post('/login', async (req, res) => {
         const { rows } = await db.query(sql, [email.toLowerCase()])
         const user = rows[0]
         //check if good
-        if (!user) return res.status(401).json({ error: "Invalid email or password" })
+        if (!user) return res.status(401).json({ error: 'Courriel ou mot de passe incorrect.' })
         const correct = await verifyPassword(password, user.password_hash)
-        if (!correct) return res.status(401).json({ error: "Invalid email or password" })
+        if (!correct) return res.status(401).json({ error: 'Courriel ou mot de passe incorrect.' })
         //JWT token
         const token = jwt.sign({ sub: user.id, role: user.role }, JWT_SECRET, { expiresIn: JWT_DURATION })
         //return
         res.json({ token, role: user.role })
     } catch (e) {
         console.error(e)
-        res.status(500).json({ error: 'Server error' })
+        res.status(500).json({ error: 'Erreur du serveur.' })
     }
 })
 

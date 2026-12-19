@@ -14,8 +14,8 @@ router.param('subjectId', checkId)
 //checks name
 function checkSubject(name) {
     const errors = {}
-    if (isEmpty(name)) errors.name = 'Name is required'
-    else if (name.trim().length > 100) errors.name = 'Name must be 100 characters or less'
+    if (isEmpty(name)) errors.name = 'Le nom est obligatoire.'
+    else if (name.trim().length > 100) errors.name = 'Le nom doit faire 100 caractères ou moins.'
     return errors
 }
 
@@ -29,7 +29,7 @@ router.get('/', async (req, res) => {
         res.json(subjects)
     } catch (e) {
         console.error(e)
-        res.status(500).json({ error: 'Server error' })
+        res.status(500).json({ error: 'Erreur du serveur.' })
     }
 })
 
@@ -52,7 +52,7 @@ router.get('/:subjectId/tutors', async (req, res) => {
         res.json(tutors)
     } catch (e) {
         console.error(e)
-        res.status(500).json({ error: 'Server error' })
+        res.status(500).json({ error: 'Erreur du serveur.' })
     }
 })
 
@@ -79,10 +79,10 @@ router.post('/', requireAuth, requireRole('admin'), async (req, res) => {
     } catch (e) {
         //already there
         if (e.code === '23505') {
-            return res.status(409).json({ error: 'This subject already exists' })
+            return res.status(409).json({ error: 'Cette matière existe déjà.' })
         }
         console.error(e)
-        res.status(500).json({ error: 'Server error' })
+        res.status(500).json({ error: 'Erreur du serveur.' })
     }
 })
 
@@ -104,17 +104,17 @@ router.put('/:subjectId', requireAuth, requireRole('admin'), async (req, res) =>
                         RETURNING id, name;
                     `
         const { rows: subject } = await db.query(sql, [name.trim(), subjectId])
-        if (subject.length === 0) return res.status(404).json({ error: 'Subject not found' })
+        if (subject.length === 0) return res.status(404).json({ error: 'Matière introuvable.' })
 
         //send
         res.json(subject[0])
     } catch (e) {
         //already there
         if (e.code === '23505') {
-            return res.status(409).json({ error: 'This subject already exists' })
+            return res.status(409).json({ error: 'Cette matière existe déjà.' })
         }
         console.error(e)
-        res.status(500).json({ error: 'Server error' })
+        res.status(500).json({ error: 'Erreur du serveur.' })
     }
 })
 
@@ -129,17 +129,17 @@ router.delete('/:subjectId', requireAuth, requireRole('admin'), async (req, res)
                         RETURNING id;
                     `
         const { rows: subject } = await db.query(sql, [subjectId])
-        if (subject.length === 0) return res.status(404).json({ error: 'Subject not found' })
+        if (subject.length === 0) return res.status(404).json({ error: 'Matière introuvable.' })
 
         //send
         res.status(204).end()
     } catch (e) {
         //has booking
         if (e.code === '23503') {
-            return res.status(409).json({ error: 'This subject has bookings, you cannot delete it' })
+            return res.status(409).json({ error: 'des réservations utilisent encore cette matière. Annule-les d’abord.' })
         }
         console.error(e)
-        res.status(500).json({ error: 'Server error' })
+        res.status(500).json({ error: 'Erreur du serveur.' })
     }
 })
 

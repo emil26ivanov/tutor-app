@@ -7,7 +7,7 @@ export function requireAuth(req, res, next) {
 
     //check if good
     if (!header.startsWith('Bearer ')) {
-        return res.status(401).json({ error: 'not authenticated' })
+        return res.status(401).json({ error: 'Tu dois être connecté.' })
     }
 
     //keep token part
@@ -19,7 +19,7 @@ export function requireAuth(req, res, next) {
         //save user
         req.user = { id: payload.sub, role: payload.role }
     } catch (e) {
-        return res.status(401).json({ error: 'invalid or expired token' })
+        return res.status(401).json({ error: 'Ta session a expiré. Reconnecte-toi.' })
     }
 
     next()
@@ -29,7 +29,7 @@ export function requireAuth(req, res, next) {
 export function requireRole(role) {
     return (req, res, next) => {
         if (req.user.role !== role) {
-            return res.status(403).json({ error: 'you are not allowed to do this' })
+            return res.status(403).json({ error: "Tu n'as pas le droit de faire ça." })
         }
 
         next()

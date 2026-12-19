@@ -18,9 +18,9 @@ router.post('/', requireAuth, requireRole('student'), async (req, res) => {
         const { availabilityId, subjectId, message } = req.body ?? {}
         //check inputs
         const errors = {}
-        if (!isId(availabilityId)) errors.availabilityId = 'Time slot is required'
-        if (!isId(subjectId)) errors.subjectId = 'Subject is required'
-        if (message && typeof message !== 'string') errors.message = 'Message must be text'
+        if (!isId(availabilityId)) errors.availabilityId = 'Choisis un créneau.'
+        if (!isId(subjectId)) errors.subjectId = 'Choisis une matière.'
+        if (message && typeof message !== 'string') errors.message = 'Le message doit être du texte.'
         if (hasErrors(errors)) return res.status(422).json({ errors })
 
         //query
@@ -39,10 +39,10 @@ router.post('/', requireAuth, requireRole('student'), async (req, res) => {
 
         //check slot
         if (!slot) {
-            return res.status(404).json({ error: 'Time slot not found' })
+            return res.status(404).json({ error: 'Créneau introuvable.' })
         }
-        if (!slot.is_future) errors.availabilityId = 'This time slot has already passed'
-        if (!slot.teaches_subject) errors.subjectId = 'This tutor does not teach this subject'
+        if (!slot.is_future) errors.availabilityId = 'Ce créneau est déjà passé.'
+        if (!slot.teaches_subject) errors.subjectId = "Ce tuteur n'enseigne pas cette matière."
         if (hasErrors(errors)) return res.status(422).json({ errors })
 
         //query
@@ -57,10 +57,10 @@ router.post('/', requireAuth, requireRole('student'), async (req, res) => {
     } catch (e) {
         //already there
         if (e.code === '23505') {
-            return res.status(409).json({ error: 'This time slot is already booked' })
+            return res.status(409).json({ error: 'Ce créneau vient d’être réservé. Choisis-en un autre.' })
         }
         console.error(e)
-        res.status(500).json({ error: 'Server error' })
+        res.status(500).json({ error: 'Erreur du serveur.' })
     }
 })
 
@@ -78,13 +78,13 @@ router.patch('/:bookingId/cancel', requireAuth, requireRole('student'), async (r
                         RETURNING id, status;
                     `
         const { rows } = await db.query(sql, [bookingId, req.user.id])
-        if (rows.length === 0) return res.status(404).json({ error: 'Active booking not found' })
+        if (rows.length === 0) return res.status(404).json({ error: 'Réservation active introuvable.' })
 
         //send
         res.json(rows[0])
     } catch (e) {
         console.error(e)
-        res.status(500).json({ error: 'Server error' })
+        res.status(500).json({ error: 'Erreur du serveur.' })
     }
 })
 
@@ -104,13 +104,13 @@ router.patch('/:bookingId/accept', requireAuth, requireRole('tutor'), async (req
                         RETURNING b.id, b.status;
                     `
         const { rows } = await db.query(sql, [bookingId, req.user.id])
-        if (rows.length === 0) return res.status(404).json({ error: 'Pending booking not found' })
+        if (rows.length === 0) return res.status(404).json({ error: 'Demande en attente introuvable.' })
 
         //send
         res.json(rows[0])
     } catch (e) {
         console.error(e)
-        res.status(500).json({ error: 'Server error' })
+        res.status(500).json({ error: 'Erreur du serveur.' })
     }
 })
 
@@ -130,13 +130,13 @@ router.patch('/:bookingId/decline', requireAuth, requireRole('tutor'), async (re
                         RETURNING b.id, b.status;
                     `
         const { rows } = await db.query(sql, [bookingId, req.user.id])
-        if (rows.length === 0) return res.status(404).json({ error: 'Pending booking not found' })
+        if (rows.length === 0) return res.status(404).json({ error: 'Demande en attente introuvable.' })
 
         //send
         res.json(rows[0])
     } catch (e) {
         console.error(e)
-        res.status(500).json({ error: 'Server error' })
+        res.status(500).json({ error: 'Erreur du serveur.' })
     }
 })
 

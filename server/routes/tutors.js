@@ -24,14 +24,14 @@ router.get('/:tutorId', async (req, res) => {
         const tutor = rows[0]
 
         if (!tutor) {
-            return res.status(404).json({ error: 'Tutor not found' })
+            return res.status(404).json({ error: 'Tuteur introuvable.' })
         }
 
         //send
         res.json(tutor);
     } catch (e) {
         console.error(e)
-        res.status(500).json({ error: 'Server error' })
+        res.status(500).json({ error: 'Erreur du serveur.' })
     }
 })
 
@@ -57,7 +57,7 @@ router.get('/:tutorId/availabilities', async (req, res) => {
         res.json(availabilities)
     } catch (e) {
         console.error(e)
-        res.status(500).json({ error: 'Server error' })
+        res.status(500).json({ error: 'Erreur du serveur.' })
     }
 })
 
@@ -79,7 +79,7 @@ router.get('/:tutorId/subjects', async (req, res) => {
         res.json(subjects)
     } catch (e) {
         console.error(e)
-        res.status(500).json({ error: 'Server error' })
+        res.status(500).json({ error: 'Erreur du serveur.' })
     }
 })
 

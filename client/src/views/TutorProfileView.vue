@@ -13,6 +13,11 @@ const props = defineProps({
 const router = useRouter()
 const route = useRoute()
 
+//back to the tutors of the subject we came from (?subject=1), or to all subjects
+const backLink = computed(() =>
+    route.query.subject ? `/subjects/${route.query.subject}` : '/subjects'
+)
+
 //page data
 const tutor = ref(null)
 const subjects = ref([])
@@ -74,9 +79,9 @@ async function submit() {
 
 <template>
     <main class="container">
-        <RouterLink to="/subjects" class="back">
+        <RouterLink :to="backLink" class="back">
             <ArrowLeft :size="16" />
-            Matières
+            {{ route.query.subject ? 'Retour aux tuteurs' : 'Matières' }}
         </RouterLink>
 
         <p v-if="loading" class="message">Chargement…</p>

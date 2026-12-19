@@ -142,4 +142,30 @@ button:hover {
 .login-link:hover {
     background: var(--accent);
 }
+
+/* mobile: no logo text, links scroll sideways if they don't fit */
+@media (max-width: 640px) {
+    header {
+        gap: 12px;
+        padding: 8px var(--space-md);
+    }
+
+    header > a > span {
+        display: none;
+    }
+
+    nav {
+        flex: 1;
+        min-width: 0;
+        overflow-x: auto;
+        scrollbar-width: none;
+    }
+
+    nav a,
+    button,
+    .login-link {
+        padding: 10px;
+        white-space: nowrap;
+    }
+}
 </style>
