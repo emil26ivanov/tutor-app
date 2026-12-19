@@ -86,6 +86,30 @@ router.post('/availabilities', requireAuth, requireRole('tutor'), async (req, re
 router.delete('/availabilities/:availabilityId', requireAuth, requireRole('tutor'), async (req, res) => {
     try {
         const availabilityId = req.params.availabilityId
+
+        //active booking (pending or accepted) -> cannot delete
+        const checkActive = `
+                                SELECT 1
+                                FROM bookings b
+                                JOIN availabilities a ON a.id = b.availability_id
+                                WHERE a.id = $1
+                                AND a.tutor_id = $2
+                                AND b.status IN ('pending', 'accepted');
+                            `
+        const { rows: active } = await db.query(checkActive, [availabilityId, req.user.id])
+        if (active.length > 0) return res.status(409).json({ error: 'Ce créneau a une réservation, il ne peut pas être supprimé.' })
+
+        //old bookings (cancelled or declined) still point to the slot, remove them first
+        const deleteOld = `
+                                DELETE FROM bookings b
+                                USING availabilities a
+                                WHERE a.id = b.availability_id
+                                AND a.id = $1
+                                AND a.tutor_id = $2
+                                AND b.status IN ('cancelled', 'declined');
+                            `
+        await db.query(deleteOld, [availabilityId, req.user.id])
+
         //query
         const sql = `
                         DELETE FROM availabilities
