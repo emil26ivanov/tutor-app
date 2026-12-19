@@ -2,6 +2,7 @@
 import { computed } from 'vue';
 import { RouterLink, useRouter, useRoute } from 'vue-router';
 import { GraduationCap } from 'lucide-vue-next';
+import { homeByRole } from '@/js/auth';
 
 const router = useRouter()
 const route = useRoute()
@@ -12,6 +13,9 @@ const role = computed(() => {
     route.fullPath
     return localStorage.getItem('role')
 })
+
+//logo goes to the home page of my role (login page if logged out)
+const homeLink = computed(() => homeByRole[role.value] ?? '/login')
 
 function handleDisconnect() {
     //remove token from localStorage
@@ -26,7 +30,7 @@ function handleDisconnect() {
 
 <template>
     <header>
-        <RouterLink to="/subjects">
+        <RouterLink :to="homeLink">
             <div>
                 <GraduationCap></GraduationCap>
             </div>
