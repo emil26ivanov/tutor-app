@@ -12,6 +12,8 @@ import TutorAvailabilitiesView from "@/views/TutorAvailabilitiesView.vue";
 import TutorSubjectsView from "@/views/TutorSubjectsView.vue";
 import AdminSubjectsView from "@/views/AdminSubjectsView.vue";
 import NotFoundView from "@/views/NotFoundView.vue";
+//home page of each role
+import { homeByRole } from "@/js/auth";
 
 //my routes
 const router = createRouter({
@@ -37,70 +39,98 @@ const router = createRouter({
             path: '/login',
             name: 'login',
             component: LoginView,
-            meta: { hideHeader: true }
+            meta: { hideHeader: true, public: true }
         },
         {
             path: '/register',
             name: 'register',
             component: RegisterView,
-            meta: { hideHeader: true }
+            meta: { hideHeader: true, public: true }
         },
 
         // -- STUDENT --
         {
             path: '/subjects',
             name: 'subjects',
-            component: SubjectsView
+            component: SubjectsView,
+            meta: { role: 'student' }
         },
         {
             path: '/subjects/:id(\\d+)',
             name: 'subject-tutors',
             component: SubjectTutorsView,
-            props: true
+            props: true,
+            meta: { role: 'student' }
         },
         {
             path: '/tutors/:id(\\d+)',
             name: 'tutor-profile',
             component: TutorProfileView,
-            props: true
+            props: true,
+            meta: { role: 'student' }
         },
         {
             path: '/bookings',
             name: 'my-bookings',
-            component: MyBookingsView
+            component: MyBookingsView,
+            meta: { role: 'student' }
         },
 
         // -- TUTOR --
         {
             path: '/tutor/requests',
             name: 'tutor-requests',
-            component: TutorRequestsView
+            component: TutorRequestsView,
+            meta: { role: 'tutor' }
         },
         {
             path: '/tutor/availabilities',
             name: 'tutor-availabilities',
-            component: TutorAvailabilitiesView
+            component: TutorAvailabilitiesView,
+            meta: { role: 'tutor' }
         },
         {
             path: '/tutor/subjects',
             name: 'tutor-subjects',
-            component: TutorSubjectsView
+            component: TutorSubjectsView,
+            meta: { role: 'tutor' }
         },
 
         // -- ADMIN --
         {
             path: '/admin/subjects',
             name: 'admin-subjects',
-            component: AdminSubjectsView
+            component: AdminSubjectsView,
+            meta: { role: 'admin' }
         },
 
         // -- 404 --
         {
             path: '/:notFound(.*)*',
             name: 'not-found',
-            component: NotFoundView
+            component: NotFoundView,
+            meta: { public: true }
         },
     ]
+})
+
+//-- GUARD: runs before every page change --
+// meta.public = no account needed
+// meta.role   = only this role can open the page
+router.beforeEach((to) => {
+    const token = localStorage.getItem('token')
+    const role = localStorage.getItem('role')
+
+    //not logged in -> login page (except public pages)
+    if (!token && !to.meta.public) return '/login'
+
+    //already logged in -> no need for login/register
+    if (token && (to.name === 'login' || to.name === 'register')) return homeByRole[role]
+
+    //wrong role -> home page of my role
+    if (to.meta.role && to.meta.role !== role) return homeByRole[role]
+
+    //otherwise the page opens
 })
 
 export default router;

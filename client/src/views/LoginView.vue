@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { login } from '@/js/api'
+import { homeByRole } from '@/js/auth'
 import { GraduationCap } from 'lucide-vue-next'
 
 const router = useRouter()
@@ -10,13 +11,6 @@ const email = ref('')
 const password = ref('')
 const errors = ref({})
 const error = ref('')
-
-//user home by role
-const homeByRole = {
-    student: '/subjects',
-    tutor: '/tutor/requests',
-    admin: '/admin/subjects'
-}
 
 async function submit() {
     errors.value = {}
