@@ -1,8 +1,17 @@
 <script setup>
-import { RouterLink, useRouter } from 'vue-router';
+import { computed } from 'vue';
+import { RouterLink, useRouter, useRoute } from 'vue-router';
 import { GraduationCap } from 'lucide-vue-next';
 
 const router = useRouter()
+const route = useRoute()
+
+//role of the user ('student', 'tutor', 'admin' or null)
+//localStorage is not reactive, so we read it again on every page change (route.fullPath)
+const role = computed(() => {
+    route.fullPath
+    return localStorage.getItem('role')
+})
 
 function handleDisconnect() {
     //remove token from localStorage
@@ -24,13 +33,26 @@ function handleDisconnect() {
             <span>TutorApp</span>
         </RouterLink>
         <nav>
-            <RouterLink to="/subjects">Matières</RouterLink>
-            <RouterLink to="/bookings">Mes réservations</RouterLink>
-            <RouterLink to="/tutor/requests">Demandes</RouterLink>
-            <RouterLink to="/tutor/availabilities">Disponibilités</RouterLink>
-            <RouterLink to="/tutor/subjects">Mes matières</RouterLink>
+            <!-- student -->
+            <template v-if="role === 'student'">
+                <RouterLink to="/subjects">Matières</RouterLink>
+                <RouterLink to="/bookings">Mes réservations</RouterLink>
+            </template>
+
+            <!-- tutor -->
+            <template v-else-if="role === 'tutor'">
+                <RouterLink to="/tutor/requests">Demandes</RouterLink>
+                <RouterLink to="/tutor/availabilities">Disponibilités</RouterLink>
+                <RouterLink to="/tutor/subjects">Mes matières</RouterLink>
+            </template>
+
+            <!-- admin -->
+            <template v-else-if="role === 'admin'">
+                <RouterLink to="/admin/subjects">Matières</RouterLink>
+            </template>
         </nav>
-        <button @click="handleDisconnect">Déconnexion</button>
+        <button v-if="role" @click="handleDisconnect">Déconnexion</button>
+        <RouterLink v-else to="/login" class="login-link">Se connecter</RouterLink>
     </header>
 </template>
 
@@ -105,6 +127,19 @@ button {
 }
 
 button:hover {
+    background: var(--accent);
+}
+
+/* "Se connecter" when logged out */
+.login-link {
+    padding: 6px 12px;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--primary);
+}
+
+.login-link:hover {
     background: var(--accent);
 }
 </style>
