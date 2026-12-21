@@ -72,7 +72,7 @@ router.post('/login', async (req, res) => {
 
         //find user
         const sql = `
-                        SELECT id, email, password_hash, role
+                        SELECT id, email, password_hash, role, first_name, last_name
                         FROM users
                         WHERE email = $1;
                     `
@@ -85,7 +85,7 @@ router.post('/login', async (req, res) => {
         //JWT token
         const token = jwt.sign({ sub: user.id, role: user.role }, JWT_SECRET, { expiresIn: JWT_DURATION })
         //return
-        res.json({ token, role: user.role })
+        res.json({ token, role: user.role, firstName: user.first_name, lastName: user.last_name })
     } catch (e) {
         console.error(e)
         res.status(500).json({ error: 'Erreur du serveur.' })

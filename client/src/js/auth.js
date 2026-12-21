@@ -29,10 +29,11 @@ export function hasValidToken() {
     return payload.exp > Date.now() / 1000
 }
 
-// forget the user (token + role)
+// forget the user (token, role, name)
 export function clearSession() {
     localStorage.removeItem('token')
     localStorage.removeItem('role')
+    localStorage.removeItem('name')
 }
 
 // home page of each role (after login, or when a page is not for this role)

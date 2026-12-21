@@ -1,5 +1,5 @@
 <script setup>
-import { RouterLink, RouterView, useRoute } from 'vue-router';
+import { RouterView, useRoute } from 'vue-router';
 import SiteHeader from '@/components/SiteHeader.vue';
 
 const route = useRoute();

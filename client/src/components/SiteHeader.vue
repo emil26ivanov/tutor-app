@@ -2,7 +2,7 @@
 import { computed } from 'vue';
 import { RouterLink, useRouter, useRoute } from 'vue-router';
 import { GraduationCap } from 'lucide-vue-next';
-import { homeByRole } from '@/js/auth';
+import { homeByRole, clearSession } from '@/js/auth';
 
 const router = useRouter()
 const route = useRoute()
@@ -14,13 +14,18 @@ const role = computed(() => {
     return localStorage.getItem('role')
 })
 
+//name saved at login ("Lucas Gagnon"), same trick as the role
+const userName = computed(() => {
+    route.fullPath
+    return localStorage.getItem('name')
+})
+
 //logo goes to the home page of my role (login page if logged out)
 const homeLink = computed(() => homeByRole[role.value] ?? '/login')
 
 function handleDisconnect() {
-    //remove token from localStorage
-    localStorage.removeItem('token')
-    localStorage.removeItem('role')
+    //remove token and role from localStorage
+    clearSession()
 
     //redirect user to login page after dc
     router.push('/login')
@@ -55,6 +60,7 @@ function handleDisconnect() {
                 <RouterLink to="/admin/subjects">Matières</RouterLink>
             </template>
         </nav>
+        <span v-if="role && userName" class="user">{{ userName }}</span>
         <button v-if="role" @click="handleDisconnect">Déconnexion</button>
         <RouterLink v-else to="/login" class="login-link">Se connecter</RouterLink>
     </header>
@@ -134,6 +140,13 @@ button:hover {
     background: var(--accent);
 }
 
+/* name of the logged in user */
+.user {
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
 /* "Se connecter" when logged out */
 .login-link {
     padding: 6px 12px;
@@ -154,7 +167,8 @@ button:hover {
         padding: 8px var(--space-md);
     }
 
-    header > a > span {
+    header > a > span,
+    .user {
         display: none;
     }
 
