@@ -13,11 +13,11 @@ const router = useRouter()
         <p class="text">Cette page n'existe pas ou a été déplacée. Vérifie l'adresse, ou retourne à l'accueil.</p>
 
         <div class="actions">
-            <button class="outline" @click="router.back()">
+            <button class="outline large" @click="router.back()">
                 <ArrowLeft :size="16" />
                 Page précédente
             </button>
-            <RouterLink to="/" class="primary">Retour à l'accueil</RouterLink>
+            <RouterLink to="/" class="primary large">Retour à l'accueil</RouterLink>
         </div>
     </main>
 </template>
@@ -64,38 +64,6 @@ const router = useRouter()
     margin-top: var(--space-sm);
 }
 
-.outline,
-.primary {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    height: 40px;
-    padding: 0 var(--space-lg);
-    border-radius: var(--radius-md);
-    font-size: 14px;
-    font-weight: 500;
-}
-
-.outline {
-    border: 1px solid var(--border);
-    background: var(--background);
-    box-shadow: var(--shadow-xs);
-}
-
-.outline:hover {
-    background: var(--accent);
-}
-
-.primary {
-    background: var(--primary);
-    color: var(--primary-foreground);
-}
-
-.primary:hover {
-    background: color-mix(in srgb, var(--primary) 90%, black);
-}
-
 /* mobile: buttons stacked, main one on top */
 @media (max-width: 640px) {
     .big {
@@ -109,11 +77,6 @@ const router = useRouter()
     .actions {
         flex-direction: column-reverse;
         width: 100%;
-    }
-
-    .outline,
-    .primary {
-        height: 44px;
     }
 }
 </style>

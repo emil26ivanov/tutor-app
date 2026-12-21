@@ -130,7 +130,7 @@ async function remove(slot) {
                         </span>
 
                         <!-- only free slots can be deleted -->
-                        <button v-if="!slot.status" class="delete" @click="remove(slot)">
+                        <button v-if="!slot.status" class="delete small" @click="remove(slot)">
                             <Trash2 :size="16" />
                             Supprimer
                         </button>
@@ -149,17 +149,6 @@ async function remove(slot) {
     flex-direction: column;
     gap: var(--space-xl);
     max-width: 800px;
-}
-
-.page-header {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-sm);
-}
-
-.page-header p {
-    font-size: 18px;
-    color: var(--muted-foreground);
 }
 
 /* -- ADD FORM -- */
@@ -231,26 +220,6 @@ input:focus-visible {
 /* button lines up with the inputs (under the labels) */
 .add-row .primary {
     margin-top: 22px;
-}
-
-.primary {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    height: 36px;
-    padding: 0 var(--space-md);
-    border: none;
-    border-radius: var(--radius-md);
-    background: var(--primary);
-    color: var(--primary-foreground);
-    font-size: 14px;
-    font-weight: 500;
-    white-space: nowrap;
-}
-
-.primary:hover {
-    background: color-mix(in srgb, var(--primary) 90%, black);
 }
 
 /* -- SLOT LIST -- */
@@ -333,59 +302,13 @@ input:focus-visible {
     color: var(--muted-foreground);
 }
 
-/* red ghost button */
-.delete {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border: none;
-    border-radius: var(--radius-md);
-    background: transparent;
-    color: var(--destructive-text);
-    font-size: 14px;
-    font-weight: 500;
-}
-
-.delete:hover {
-    background: var(--declined-bg);
-}
-
 .note {
     font-size: 14px;
     color: var(--muted-foreground);
 }
 
-/* -- MESSAGES -- */
-.message {
-    color: var(--muted-foreground);
-}
-
-.message.error,
-.field-error {
-    color: var(--destructive-text);
-}
-
-.field-error {
-    font-size: 14px;
-}
-
-.alert {
-    padding: 12px var(--space-md);
-    font-size: 14px;
-    color: var(--destructive-text);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    background: var(--card);
-}
-
 /* -- MOBILE -- */
 @media (max-width: 640px) {
-    .page-header h1 {
-        font-size: 30px;
-        line-height: 36px;
-    }
-
     .add-row {
         grid-template-columns: 1fr;
     }

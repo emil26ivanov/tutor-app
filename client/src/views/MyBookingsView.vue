@@ -58,10 +58,13 @@ async function cancel(booking) {
 
         <div v-else class="list">
             <BookingCard v-for="booking in bookings" :key="booking.id" :booking="booking">
-                <button v-if="canCancel(booking)" class="outline" @click="cancel(booking)">
-                    <X :size="16" />
-                    Annuler la réservation
-                </button>
+                <!-- v-if on the slot itself: no slot = no grey band at the bottom of the card -->
+                <template v-if="canCancel(booking)" #default>
+                    <button class="outline small" @click="cancel(booking)">
+                        <X :size="16" />
+                        Annuler la réservation
+                    </button>
+                </template>
             </BookingCard>
         </div>
     </main>
@@ -75,88 +78,13 @@ async function cancel(booking) {
     max-width: 800px;
 }
 
-.page-header {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-sm);
-}
-
-.page-header p {
-    font-size: 18px;
-    color: var(--muted-foreground);
-}
-
 .list {
     display: flex;
     flex-direction: column;
     gap: var(--space-md);
 }
 
-/* white button with a border */
-.outline {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    background: var(--background);
-    box-shadow: var(--shadow-xs);
-    font-size: 14px;
-    font-weight: 500;
-}
-
-.outline:hover {
-    background: var(--accent);
-}
-
-/* loading, error */
-.message {
-    color: var(--muted-foreground);
-}
-
-.message.error {
-    color: var(--destructive-text);
-}
-
-/* empty state (dashed box) */
-.empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-sm);
-    padding: 40px var(--space-xl);
-    border: 1px dashed var(--border);
-    border-radius: var(--radius-xl);
-    text-align: center;
-}
-
-.empty h3 {
-    font-size: 18px;
-}
-
-.empty p {
-    max-width: 380px;
-    font-size: 14px;
-    color: var(--muted-foreground);
-}
-
-.primary {
-    margin-top: var(--space-sm);
-    padding: 8px var(--space-md);
-    border-radius: var(--radius-md);
-    background: var(--primary);
-    color: var(--primary-foreground);
-    font-size: 14px;
-    font-weight: 500;
-}
-
 @media (max-width: 640px) {
-    .page-header h1 {
-        font-size: 30px;
-        line-height: 36px;
-    }
-
     .outline {
         flex: 1;
         justify-content: center;

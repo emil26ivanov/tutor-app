@@ -152,7 +152,7 @@ async function submit() {
                         <textarea id="message" v-model="message" rows="3" placeholder="Explique ce dont tu as besoin…"></textarea>
                     </div>
 
-                    <button type="submit" class="primary">Confirmer la réservation</button>
+                    <button type="submit" class="primary large">Confirmer la réservation</button>
                 </form>
             </div>
         </template>
@@ -345,42 +345,6 @@ textarea:focus-visible {
     outline: none;
     border-color: var(--ring);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 40%, transparent);
-}
-
-.primary {
-    height: 40px;
-    border: none;
-    border-radius: var(--radius-md);
-    background: var(--primary);
-    color: var(--primary-foreground);
-    font-size: 14px;
-    font-weight: 500;
-}
-
-.primary:hover {
-    background: color-mix(in srgb, var(--primary) 90%, black);
-}
-
-/* -- MESSAGES -- */
-.message {
-    color: var(--muted-foreground);
-}
-
-.message.error,
-.field-error {
-    color: var(--destructive-text);
-}
-
-.field-error {
-    font-size: 14px;
-}
-
-.alert {
-    padding: 12px var(--space-md);
-    font-size: 14px;
-    color: var(--destructive-text);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
 }
 
 /* -- MOBILE -- */

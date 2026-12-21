@@ -99,15 +99,6 @@ onMounted(async () => {
     gap: var(--space-lg);
 }
 
-/* loading, error, empty */
-.message {
-    color: var(--muted-foreground);
-}
-
-.message.error {
-    color: var(--destructive-text);
-}
-
 /* mobile: 1 card per row, smaller banner */
 @media (max-width: 760px) {
     .hero {

@@ -140,3 +140,140 @@ svg {
 @media (max-width: 640px) {
     h1 { font-size: 30px; line-height: 36px; }
 }
+
+/* -- SHARED UI (used by several pages) -- */
+
+/* page title + sentence under it */
+.page-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.page-header p {
+    font-size: 18px;
+    color: var(--muted-foreground);
+}
+
+/* loading / error text */
+.message {
+    color: var(--muted-foreground);
+}
+
+.message.error {
+    color: var(--destructive-text);
+}
+
+/* red text under a field */
+.field-error {
+    font-size: 14px;
+    color: var(--destructive-text);
+}
+
+/* red box for a general error */
+.alert {
+    padding: 12px var(--space-md);
+    font-size: 14px;
+    color: var(--destructive-text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--card);
+}
+
+/* empty list (dashed box) */
+.empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: 40px var(--space-xl);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius-xl);
+    text-align: center;
+}
+
+.empty h3 {
+    font-size: 18px;
+}
+
+.empty p {
+    max-width: 380px;
+    font-size: 14px;
+    color: var(--muted-foreground);
+}
+
+.empty .primary {
+    margin-top: var(--space-sm);
+}
+
+/* -- BUTTONS --
+   .primary = blue, .outline = white with border, .delete = red text
+   sizes: .small (32px), default (36px), .large (40px) */
+.primary,
+.outline,
+.delete {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 36px;
+    padding: 0 var(--space-md);
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background 0.15s;
+}
+
+.primary {
+    background: var(--primary);
+    color: var(--primary-foreground);
+}
+
+.primary:hover {
+    background: color-mix(in srgb, var(--primary) 90%, black);
+}
+
+.outline {
+    border: 1px solid var(--border);
+    background: var(--background);
+    box-shadow: var(--shadow-xs);
+}
+
+.outline:hover {
+    background: var(--accent);
+}
+
+.delete {
+    background: transparent;
+    color: var(--destructive-text);
+}
+
+.delete:hover {
+    background: var(--declined-bg);
+}
+
+.small {
+    height: 32px;
+    padding: 0 12px;
+}
+
+.large {
+    height: 40px;
+    padding: 0 var(--space-lg);
+}
+
+.primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* mobile: buttons big enough for a finger (h1 is already smaller, see BASE) */
+@media (max-width: 640px) {
+    .primary,
+    .outline,
+    .delete {
+        height: 44px;
+    }
+}

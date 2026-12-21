@@ -115,7 +115,7 @@ async function remove(subject) {
                         <BookOpen :size="16" />
                     </div>
                     <span class="name">{{ subject.name }}</span>
-                    <button class="delete" @click="remove(subject)">
+                    <button class="delete small" @click="remove(subject)">
                         <Trash2 :size="16" />
                         Retirer
                     </button>
@@ -131,17 +131,6 @@ async function remove(subject) {
     flex-direction: column;
     gap: var(--space-xl);
     max-width: 800px;
-}
-
-.page-header {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-sm);
-}
-
-.page-header p {
-    font-size: 18px;
-    color: var(--muted-foreground);
 }
 
 /* -- ADD FORM -- */
@@ -192,25 +181,6 @@ select:focus-visible {
     margin-top: 22px;
 }
 
-.primary {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    height: 36px;
-    padding: 0 var(--space-md);
-    border: none;
-    border-radius: var(--radius-md);
-    background: var(--primary);
-    color: var(--primary-foreground);
-    font-size: 14px;
-    font-weight: 500;
-}
-
-.primary:hover {
-    background: color-mix(in srgb, var(--primary) 90%, black);
-}
-
-.primary:disabled,
 select:disabled {
     opacity: 0.5;
     cursor: not-allowed;
@@ -255,75 +225,8 @@ select:disabled {
     font-weight: 500;
 }
 
-/* red ghost button */
-.delete {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border: none;
-    border-radius: var(--radius-md);
-    background: transparent;
-    color: var(--destructive-text);
-    font-size: 14px;
-    font-weight: 500;
-}
-
-.delete:hover {
-    background: var(--declined-bg);
-}
-
-/* -- MESSAGES -- */
-.message {
-    color: var(--muted-foreground);
-}
-
-.message.error,
-.field-error {
-    color: var(--destructive-text);
-}
-
-.field-error {
-    font-size: 14px;
-}
-
-.alert {
-    padding: 12px var(--space-md);
-    font-size: 14px;
-    color: var(--destructive-text);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-}
-
-/* empty state (dashed box) */
-.empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-sm);
-    padding: 40px var(--space-xl);
-    border: 1px dashed var(--border);
-    border-radius: var(--radius-xl);
-    text-align: center;
-}
-
-.empty h3 {
-    font-size: 18px;
-}
-
-.empty p {
-    max-width: 380px;
-    font-size: 14px;
-    color: var(--muted-foreground);
-}
-
 /* -- MOBILE -- */
 @media (max-width: 640px) {
-    .page-header h1 {
-        font-size: 30px;
-        line-height: 36px;
-    }
-
     .add-row {
         flex-direction: column;
         align-items: stretch;

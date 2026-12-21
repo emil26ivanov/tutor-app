@@ -135,18 +135,18 @@ async function remove(subject) {
                             <input v-model="editName" aria-label="Nom de la matière">
                             <p v-if="editError" class="field-error">{{ editError }}</p>
                         </div>
-                        <button type="button" class="outline" @click="cancelEdit">Annuler</button>
+                        <button type="button" class="outline small" @click="cancelEdit">Annuler</button>
                         <button type="submit" class="primary small">Enregistrer</button>
                     </form>
 
                     <!-- normal row -->
                     <template v-else>
                         <span class="name">{{ subject.name }}</span>
-                        <button class="outline" @click="startEdit(subject)">
+                        <button class="outline small" @click="startEdit(subject)">
                             <Pencil :size="16" />
                             Modifier
                         </button>
-                        <button class="delete" @click="remove(subject)">
+                        <button class="delete small" @click="remove(subject)">
                             <Trash2 :size="16" />
                             Supprimer
                         </button>
@@ -163,17 +163,6 @@ async function remove(subject) {
     flex-direction: column;
     gap: var(--space-xl);
     max-width: 800px;
-}
-
-.page-header {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-sm);
-}
-
-.page-header p {
-    font-size: 18px;
-    color: var(--muted-foreground);
 }
 
 /* -- ADD FORM -- */
@@ -225,61 +214,6 @@ input:focus-visible {
 /* button lines up with the input (under the label) */
 .add-row .primary {
     margin-top: 22px;
-}
-
-/* -- BUTTONS -- */
-.primary,
-.outline,
-.delete {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    border-radius: var(--radius-md);
-    font-size: 14px;
-    font-weight: 500;
-    white-space: nowrap;
-}
-
-.primary {
-    height: 36px;
-    padding: 0 var(--space-md);
-    border: none;
-    background: var(--primary);
-    color: var(--primary-foreground);
-}
-
-.primary:hover {
-    background: color-mix(in srgb, var(--primary) 90%, black);
-}
-
-.primary.small {
-    height: 32px;
-    padding: 0 12px;
-}
-
-.outline {
-    height: 32px;
-    padding: 0 12px;
-    border: 1px solid var(--border);
-    background: var(--background);
-    box-shadow: var(--shadow-xs);
-}
-
-.outline:hover {
-    background: var(--accent);
-}
-
-.delete {
-    height: 32px;
-    padding: 0 12px;
-    border: none;
-    background: transparent;
-    color: var(--destructive-text);
-}
-
-.delete:hover {
-    background: var(--declined-bg);
 }
 
 /* -- LIST -- */
@@ -341,56 +275,8 @@ input:focus-visible {
     height: 32px;
 }
 
-/* -- MESSAGES -- */
-.message {
-    color: var(--muted-foreground);
-}
-
-.message.error,
-.field-error {
-    color: var(--destructive-text);
-}
-
-.field-error {
-    font-size: 14px;
-}
-
-.alert {
-    padding: 12px var(--space-md);
-    font-size: 14px;
-    color: var(--destructive-text);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-}
-
-/* empty state (dashed box) */
-.empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-sm);
-    padding: 40px var(--space-xl);
-    border: 1px dashed var(--border);
-    border-radius: var(--radius-xl);
-    text-align: center;
-}
-
-.empty h3 {
-    font-size: 18px;
-}
-
-.empty p {
-    font-size: 14px;
-    color: var(--muted-foreground);
-}
-
 /* -- MOBILE -- */
 @media (max-width: 640px) {
-    .page-header h1 {
-        font-size: 30px;
-        line-height: 36px;
-    }
-
     .add-row {
         flex-direction: column;
         align-items: stretch;
@@ -413,6 +299,11 @@ input:focus-visible {
     .row,
     .edit {
         flex-wrap: wrap;
+    }
+
+    /* name on the first line, the 2 buttons together on the second */
+    .name {
+        flex-basis: calc(100% - 44px);
     }
 
     .edit-field {

@@ -71,11 +71,11 @@ async function decline(booking) {
                     :booking="booking"
                     person-prefix="Élève :"
                 >
-                    <button class="outline" @click="decline(booking)">
+                    <button class="outline small" @click="decline(booking)">
                         <X :size="16" />
                         Refuser
                     </button>
-                    <button class="primary" @click="accept(booking)">
+                    <button class="primary small" @click="accept(booking)">
                         <Check :size="16" />
                         Accepter
                     </button>
@@ -105,17 +105,6 @@ async function decline(booking) {
     max-width: 800px;
 }
 
-.page-header {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-sm);
-}
-
-.page-header p {
-    font-size: 18px;
-    color: var(--muted-foreground);
-}
-
 /* "En attente" / "Traitées" lists */
 .group {
     display: flex;
@@ -141,80 +130,7 @@ async function decline(booking) {
     line-height: 20px;
 }
 
-/* buttons */
-.outline,
-.primary {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 6px 12px;
-    border-radius: var(--radius-md);
-    font-size: 14px;
-    font-weight: 500;
-}
-
-.outline {
-    border: 1px solid var(--border);
-    background: var(--background);
-    box-shadow: var(--shadow-xs);
-}
-
-.outline:hover {
-    background: var(--accent);
-}
-
-.primary {
-    border: none;
-    background: var(--primary);
-    color: var(--primary-foreground);
-}
-
-.primary:hover {
-    background: color-mix(in srgb, var(--primary) 90%, black);
-}
-
-/* loading, error, nothing pending */
-.message {
-    color: var(--muted-foreground);
-}
-
-.message.error {
-    color: var(--destructive-text);
-}
-
-/* empty state (dashed box) */
-.empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--space-sm);
-    padding: 40px var(--space-xl);
-    border: 1px dashed var(--border);
-    border-radius: var(--radius-xl);
-    text-align: center;
-}
-
-.empty h3 {
-    font-size: 18px;
-}
-
-.empty p {
-    max-width: 380px;
-    font-size: 14px;
-    color: var(--muted-foreground);
-}
-
-.empty .primary {
-    margin-top: var(--space-sm);
-    padding: 8px var(--space-md);
-}
-
 @media (max-width: 640px) {
-    .page-header h1 {
-        font-size: 30px;
-        line-height: 36px;
-    }
-
     .outline,
     .primary {
         flex: 1;

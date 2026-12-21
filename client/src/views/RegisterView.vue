@@ -258,20 +258,6 @@ input:focus-visible {
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 40%, transparent);
 }
 
-.field-error {
-    font-size: 14px;
-    color: var(--destructive-text);
-}
-
-/* general error (wrong email or password) */
-.alert {
-    padding: 12px var(--space-md);
-    font-size: 14px;
-    color: var(--destructive-text);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-}
-
 /* main button */
 button {
     height: 40px;
@@ -346,7 +332,6 @@ button:hover {
 }
 
 /* -- REGISTER ONLY -- */
-
 /* first + last name side by side */
 .names {
     display: grid;
